@@ -157,7 +157,8 @@ Hardware sensor integration, chemistry-specific configurable limits, state-of-ch
 
 ## Student information
 
-- Student name: Aaditya (enter full name as required by the department)
-- Roll number: To be filled in
-- Division / batch: To be filled in
-- GitHub repository: To be added after publication
+- Student name: Aaditya Manoj Sable
+- Roll number: S2612122  CRN:25121065
+- Division:B
+- GitHub repository:https://github.com/Aaditya078/bms_monitoring_system
+
