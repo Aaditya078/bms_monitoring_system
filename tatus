@@ -1,0 +1,53 @@
+[1mdiff --git a/include/bms.h b/include/bms.h[m
+[1mindex 921f9e8..2502f85 100644[m
+[1m--- a/include/bms.h[m
+[1m+++ b/include/bms.h[m
+[36m@@ -3,7 +3,7 @@[m
+ [m
+ #include <stddef.h>[m
+ [m
+[31m-#ifdef __cplusplus[m
+[32m+[m[32m#ifdef __cplusplus            /* Allows C functions to be used from C++ test files. */[m
+ extern "C" {[m
+ #endif[m
+ [m
+[36m@@ -28,12 +28,14 @@[m [mextern "C" {[m
+ #define BMS_IMBALANCE_WARNING_V 0.10[m
+ #define BMS_IMBALANCE_CRITICAL_V 0.20[m
+ [m
+[32m+[m[32m/* Represents the overall battery health condition. */[m
+ typedef enum {[m
+     BMS_STATUS_NORMAL = 0,[m
+     BMS_STATUS_WARNING,[m
+     BMS_STATUS_CRITICAL[m
+ } BmsHealthStatus;[m
+ [m
+[32m+[m[32m/* Error codes returned by BMS functions. */[m
+ typedef enum {[m
+     BMS_OK = 0,[m
+     BMS_ERROR_INVALID_ARGUMENT,[m
+[36m@@ -47,6 +49,7 @@[m [mtypedef enum {[m
+     BMS_ERROR_FILE_FORMAT[m
+ } BmsError;[m
+ [m
+[32m+[m[32m// Stores sensor measurements and calculated battery parameters //[m
+ typedef struct {[m
+     unsigned int id;[m
+     double pack_voltage_v;[m
+[36m@@ -63,6 +66,7 @@[m [mtypedef struct {[m
+     BmsHealthStatus status;[m
+ } BmsReading;[m
+ [m
+[32m+[m[32m// Stores statistics calculated from multiple readings. //[m
+ typedef struct {[m
+     size_t total_readings;[m
+     size_t normal_count;[m
+[36m@@ -80,7 +84,7 @@[m [mBmsError bms_find_reading(const BmsReading records[], size_t count, unsigned int[m
+ const char *bms_status_to_string(BmsHealthStatus status);[m
+ const char *bms_error_to_string(BmsError error);[m
+ [m
+[31m-#ifdef __cplusplus[m
+[32m+[m[32m#ifdef __cplusplus        // Ends C++ compatibility block. //[m
+ }[m
+ #endif[m
+ [m

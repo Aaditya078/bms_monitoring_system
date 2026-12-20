@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-#ifdef __cplusplus
+#ifdef __cplusplus            /* Allows C functions to be used from C++ test files. */
 extern "C" {
 #endif
 
@@ -28,12 +28,14 @@ extern "C" {
 #define BMS_IMBALANCE_WARNING_V 0.10
 #define BMS_IMBALANCE_CRITICAL_V 0.20
 
+/* Represents the overall battery health condition. */
 typedef enum {
     BMS_STATUS_NORMAL = 0,
     BMS_STATUS_WARNING,
     BMS_STATUS_CRITICAL
 } BmsHealthStatus;
 
+/* Error codes returned by BMS functions. */
 typedef enum {
     BMS_OK = 0,
     BMS_ERROR_INVALID_ARGUMENT,
@@ -47,6 +49,7 @@ typedef enum {
     BMS_ERROR_FILE_FORMAT
 } BmsError;
 
+// Stores sensor measurements and calculated battery parameters //
 typedef struct {
     unsigned int id;
     double pack_voltage_v;
@@ -63,6 +66,7 @@ typedef struct {
     BmsHealthStatus status;
 } BmsReading;
 
+// Stores statistics calculated from multiple readings. //
 typedef struct {
     size_t total_readings;
     size_t normal_count;
@@ -80,7 +84,7 @@ BmsError bms_find_reading(const BmsReading records[], size_t count, unsigned int
 const char *bms_status_to_string(BmsHealthStatus status);
 const char *bms_error_to_string(BmsError error);
 
-#ifdef __cplusplus
+#ifdef __cplusplus        // Ends C++ compatibility block. //
 }
 #endif
 

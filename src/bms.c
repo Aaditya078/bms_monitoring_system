@@ -3,30 +3,36 @@
 #include <math.h>
 #include <string.h>
 
+/* Validates battery readings before they are processed or stored. */
 BmsError bms_validate_reading(const BmsReading *reading)
 {
     double cell_voltage_sum = 0.0;
     double allowed_difference;
     size_t index;
 
+    /* Check for a NULL pointer. */
     if (reading == NULL) {
     return BMS_ERROR_INVALID_ARGUMENT;
     }
 
+    /* Validate the reading ID and number of cells. */
     if (reading->id == 0U || reading->cell_count == 0U ||reading->cell_count > BMS_MAX_CELLS) {
     return BMS_ERROR_INVALID_READING;
     }
 
+    /* Reject NaN and infinite sensor values. */
     if (!isfinite(reading->pack_voltage_v) ||!isfinite(reading->pack_current_a) ||!isfinite(reading->temperature_c)) 
     {
      return BMS_ERROR_INVALID_READING;
     }
 
+    /* Check pack voltage, current, and temperature limits. */
     if (reading->pack_voltage_v <= 0.0 ||reading->pack_voltage_v > BMS_MAX_PACK_VOLTAGE_V ||fabs(reading->pack_current_a) > BMS_MAX_ABS_CURRENT_A ||reading->temperature_c < BMS_MIN_TEMPERATURE_C ||reading->temperature_c > BMS_MAX_TEMPERATURE_C)
         {
         return BMS_ERROR_INVALID_READING;
     }
 
+    /* Validate each cell voltage and calculate their total. */
     for (index = 0U; index < reading->cell_count; ++index) {
         double cell_voltage = reading->cell_voltage_v[index];
 
@@ -37,6 +43,7 @@ BmsError bms_validate_reading(const BmsReading *reading)
         cell_voltage_sum += cell_voltage;
     }
 
+    /* Check whether pack voltage approximately matches the sum of cell voltages. */
     allowed_difference = fmax(BMS_PACK_VOLTAGE_TOLERANCE_V,cell_voltage_sum * 0.05);
     if (fabs(reading->pack_voltage_v - cell_voltage_sum) > allowed_difference) {
     return BMS_ERROR_INVALID_READING;
@@ -45,6 +52,7 @@ BmsError bms_validate_reading(const BmsReading *reading)
     return BMS_OK;
 }
 
+/* Calculates battery parameters and determines its health status. */
 BmsError bms_evaluate_reading(BmsReading *reading)
 {
     double absolute_current;
@@ -57,9 +65,11 @@ BmsError bms_evaluate_reading(BmsReading *reading)
     return validation_result;
     }
 
+    /* Initialize minimum and maximum cell voltage using the first cell. */
     reading->min_cell_voltage_v = reading->cell_voltage_v[0];
     reading->max_cell_voltage_v = reading->cell_voltage_v[0];
 
+      /* Find the minimum and maximum cell voltages. */
     for (index = 1U; index < reading->cell_count; ++index) {
     if (reading->cell_voltage_v[index] < reading->min_cell_voltage_v)
      {reading->min_cell_voltage_v = reading->cell_voltage_v[index];
@@ -69,10 +79,12 @@ BmsError bms_evaluate_reading(BmsReading *reading)
     }
     }
 
+      /* Calculate cell imbalance, power, and absolute current. */
     reading->cell_imbalance_v = reading->max_cell_voltage_v -reading->min_cell_voltage_v;
     reading->power_w = reading->pack_voltage_v * reading->pack_current_a;
     absolute_current = fabs(reading->pack_current_a);
 
+    /* Check critical conditions first, then warning conditions. */
     if (reading->min_cell_voltage_v < BMS_CELL_CRITICAL_LOW_V ||
         reading->max_cell_voltage_v > BMS_CELL_CRITICAL_HIGH_V ||
         reading->temperature_c >= BMS_TEMP_CRITICAL_C ||
@@ -91,6 +103,7 @@ BmsError bms_evaluate_reading(BmsReading *reading)
     return BMS_OK;
 }
 
+/* Validates and adds a new reading to the records array. */
 BmsError bms_add_reading(BmsReading records[], size_t *count,const BmsReading *new_reading)
 {
     BmsReading evaluated_reading;
@@ -108,6 +121,7 @@ BmsError bms_add_reading(BmsReading records[], size_t *count,const BmsReading *n
         return BMS_ERROR_CAPACITY_FULL;
     }
 
+     /* Prevent duplicate reading IDs. */
     result = bms_find_reading(records, *count, new_reading->id, &existing_index);
     if (result == BMS_OK) {
         return BMS_ERROR_DUPLICATE_ID;
@@ -116,6 +130,7 @@ BmsError bms_add_reading(BmsReading records[], size_t *count,const BmsReading *n
         return result;
     }
 
+    /* Evaluate the reading before storing it. */
     evaluated_reading = *new_reading;
     result = bms_evaluate_reading(&evaluated_reading);
     if (result != BMS_OK) {
@@ -127,6 +142,7 @@ BmsError bms_add_reading(BmsReading records[], size_t *count,const BmsReading *n
     return BMS_OK;
 }
 
+/* Searches for a battery reading using its unique ID. */
 BmsError bms_find_reading(const BmsReading records[], size_t count,unsigned int id, size_t *found_index)
 {
     size_t index;
@@ -136,6 +152,7 @@ BmsError bms_find_reading(const BmsReading records[], size_t count,unsigned int 
         return BMS_ERROR_INVALID_ARGUMENT;
     }
 
+    /* Search each stored record until the matching ID is found. */
     for (index = 0U; index < count; ++index) {
         if (records[index].id == id) {
             *found_index = index;
@@ -146,6 +163,7 @@ BmsError bms_find_reading(const BmsReading records[], size_t count,unsigned int 
     return BMS_ERROR_NOT_FOUND;
 }
 
+/* Converts the battery health enum into readable text. */
 const char *bms_status_to_string(BmsHealthStatus status)
 {
     switch (status) {
@@ -160,6 +178,7 @@ const char *bms_status_to_string(BmsHealthStatus status)
     }
 }
 
+/* Converts error codes into readable messages. */
 const char *bms_error_to_string(BmsError error)
 {
     switch (error) {

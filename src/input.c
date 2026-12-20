@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Skips spaces and tabs at the beginning of the input string. */
 static const char *skip_leading_space(const char *text)
 {
     while (isspace((unsigned char)*text) != 0) {
@@ -16,6 +17,7 @@ static const char *skip_leading_space(const char *text)
     return text;
 }
 
+/* Checks whether only whitespace remains after a number. */
 static bool has_only_trailing_space(const char *text)
 {
     while (isspace((unsigned char)*text) != 0) {
@@ -24,6 +26,7 @@ static bool has_only_trailing_space(const char *text)
     return *text == '\0';
 }
 
+/* Reads a line safely and handles input that exceeds the buffer size. */
 InputResult input_read_line(const char *prompt, char *buffer, size_t buffer_size)
 {
     size_t length;
@@ -62,6 +65,7 @@ InputResult input_read_line(const char *prompt, char *buffer, size_t buffer_size
     return INPUT_OK;
 }
 
+/* Converts a string into an unsigned integer with input validation. */
 bool input_parse_unsigned(const char *text, unsigned int *value)
 {
     char *end_pointer;
@@ -88,6 +92,7 @@ bool input_parse_unsigned(const char *text, unsigned int *value)
     return true;
 }
 
+/* Converts a string into a double and rejects invalid or non-finite values. */
 bool input_parse_double(const char *text, double *value)
 {
     char *end_pointer;

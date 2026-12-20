@@ -7,9 +7,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Defines the CSV file used to store battery readings. */
 #define DATA_FILE "data/bms_readings.csv"
 #define INPUT_BUFFER_SIZE 128U
 
+/* Reads and converts user input into an unsigned integer. */
 static bool read_unsigned_value(const char *prompt, unsigned int *value)
 {
     char buffer[INPUT_BUFFER_SIZE];
@@ -21,6 +23,7 @@ static bool read_unsigned_value(const char *prompt, unsigned int *value)
     return input_parse_unsigned(buffer, value);
 }
 
+/* Reads and converts user input into a double value. */
 static bool read_double_value(const char *prompt, double *value)
 {
     char buffer[INPUT_BUFFER_SIZE];
@@ -32,6 +35,7 @@ static bool read_double_value(const char *prompt, double *value)
     return input_parse_double(buffer, value);
 }
 
+/* Displays the main menu of the BMS application. */
 static void display_menu(void)
 {
     (void)printf("1. Add battery monitoring reading\n");
@@ -42,6 +46,7 @@ static void display_menu(void)
     (void)printf("0. Save and exit\n");
 }
 
+/* Collects battery measurements from the user and adds a new reading. */
 static bool add_reading_interactively(BmsReading records[], size_t *count)
 {
     BmsReading reading = {0};
@@ -63,7 +68,8 @@ static bool add_reading_interactively(BmsReading records[], size_t *count)
         (void)printf("Cell count must be between 1 and %u.\n", BMS_MAX_CELLS);
         return false;
     }
-
+ 
+ /* Collects the voltage of each individual battery cell. */
     for (index = 0U; index < reading.cell_count; ++index) {
         char prompt[64];
         (void)snprintf(prompt, sizeof(prompt), "Enter cell %zu voltage (V): ",index + 1U);
@@ -73,6 +79,7 @@ static bool add_reading_interactively(BmsReading records[], size_t *count)
         }
     }
 
+    /* Validates, evaluates, and adds the reading to the records array. */
     result = bms_add_reading(records, count, &reading);
     if (result != BMS_OK) {
         (void)printf("Could not add reading: %s\n", bms_error_to_string(result));
@@ -90,6 +97,7 @@ static bool add_reading_interactively(BmsReading records[], size_t *count)
     return true;
 }
 
+/* Displays all battery readings stored in the array. */
 static void view_all_readings(const BmsReading records[], size_t count)
 {
     size_t index;
@@ -104,6 +112,7 @@ static void view_all_readings(const BmsReading records[], size_t count)
     }
 }
 
+/* Searches for a battery reading using its ID. */
 static void search_reading(const BmsReading records[], size_t count)
 {
     unsigned int id;
@@ -124,6 +133,7 @@ static void search_reading(const BmsReading records[], size_t count)
     bms_print_reading(stdout, &records[found_index]);
 }
 
+/* Calculates and displays the overall battery monitoring summary. */
 static void show_summary(const BmsReading records[], size_t count)
 {
     BmsSummary summary;
@@ -136,12 +146,14 @@ static void show_summary(const BmsReading records[], size_t count)
     bms_print_summary(stdout, &summary);
 }
 
+/* Main function: controls the complete execution of the BMS application. */
 int main(void)
 {
     BmsReading records[BMS_MAX_READINGS] = {{0}};
     size_t count = 0U;
     bool running = true;
 
+     /* Loads previously saved readings when the application starts. */
     BmsError load_result = bms_load_from_file(DATA_FILE, records, BMS_MAX_READINGS, &count);
     if (load_result != BMS_OK) {
         (void)printf("Could not load stored data: %s\n",bms_error_to_string(load_result));
@@ -150,6 +162,7 @@ int main(void)
     }
     (void)printf("Loaded %zu reading(s) from %s.\n", count, DATA_FILE);
 
+    /* Keeps displaying the menu until the user chooses to exit. */
     while (running) {
         char choice_buffer[INPUT_BUFFER_SIZE];
         unsigned int choice;
@@ -195,6 +208,7 @@ int main(void)
         }
     }
 
+    /* Saves all records once more before the program terminates. */
     {
         BmsError save_result = bms_save_to_file(DATA_FILE, records, count);
         if (save_result == BMS_OK) {
